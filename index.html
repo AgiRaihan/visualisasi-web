@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Visualization Web</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial; background: #f6f6f6; margin: 20px; }
+        h2 { margin-top: 50px; }
+        .chart-container {
+            width: 80%; margin: auto; background: #fff; padding: 20px;
+            border-radius: 12px; box-shadow: 0px 3px 8px rgba(0,0,0,0.1);
+            margin-bottom: 50px;
+        }
+        select { padding: 6px; border-radius: 6px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<h1 align="center">Visualisasi Data Penjualan 2023</h1>
+
+<div align="center">
+    <label>Pilih Kategori:</label>
+    <select id="filter">
+        <option value="all">Semua</option>
+        <option value="Elektronik">Elektronik</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Makanan">Makanan</option>
+    </select>
+</div>
+
+<div class="chart-container">
+    <h2>Grafik Batang - Penjualan per Bulan</h2>
+    <canvas id="barChart"></canvas>
+</div>
+
+<div class="chart-container">
+    <h2>Grafik Garis - Tren Penjualan</h2>
+    <canvas id="lineChart"></canvas>
+</div>
+
+<div class="chart-container">
+    <h2>Diagram Pie - Persentase Kategori</h2>
+    <canvas id="pieChart"></canvas>
+</div>
+
+<script>
+const dataset = {
+    "Elektronik": [120,140,150,170,160,180,220,240,230,210,200,190],
+    "Fashion":    [100,110,130,140,160,170,180,200,190,180,170,160],
+    "Makanan":    [80,100,120,130,140,160,165,170,160,150,140,130]
+};
+
+const pieValues = { "Elektronik":4200, "Fashion":3800, "Makanan":2500 };
+let currentCategory = "all";
+
+const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+function getData() {
+    if (currentCategory === "all") {
+        return months.map((_, i) =>
+            dataset["Elektronik"][i] +
+            dataset["Fashion"][i] +
+            dataset["Makanan"][i]
+        );
+    }
+    return dataset[currentCategory];
+}
+
+const barChart = new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: { labels: months, datasets: [{ label: "Penjualan", data: getData() }] }
+});
+
+const lineChart = new Chart(document.getElementById("lineChart"), {
+    type: "line",
+    data: { labels: months, datasets: [{ label: "Tren", data: getData(), fill:false, tension:0.3 }] }
+});
+
+const pieChart = new Chart(document.getElementById("pieChart"), {
+    type: "pie",
+    data: { labels: ["Elektronik","Fashion","Makanan"], datasets: [{ data: Object.values(pieValues) }] }
+});
+
+document.getElementById("filter").addEventListener("change", function() {
+    currentCategory = this.value;
+    barChart.data.datasets[0].data = getData();
+    lineChart.data.datasets[0].data = getData();
+    barChart.update();
+    lineChart.update();
+});
+</script>
+
+</body>
+</html>
